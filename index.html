@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مكتبة النصر</title>
+
+<style>
+body{
+    font-family:Arial,sans-serif;
+    background:#f4f4f4;
+    margin:0;
+    padding:15px;
+}
+
+.container{
+    max-width:500px;
+    margin:auto;
+}
+
+h1{
+    text-align:center;
+}
+
+.card{
+    background:white;
+    padding:15px;
+    margin-bottom:15px;
+    border-radius:12px;
+    box-shadow:0 2px 8px #ddd;
+}
+
+input,button{
+    width:100%;
+    box-sizing:border-box;
+    padding:12px;
+    margin-top:8px;
+    border-radius:8px;
+    border:1px solid #ccc;
+    font-size:16px;
+}
+
+button{
+    background:#222;
+    color:white;
+    border:none;
+}
+
+.product{
+    border-bottom:1px solid #ddd;
+    padding:10px 0;
+}
+
+.total{
+    font-size:24px;
+    font-weight:bold;
+    text-align:center;
+    margin-top:15px;
+}
+
+#reader{
+    width:100%;
+    margin-top:15px;
+}
+</style>
+
+<script src="https://unpkg.com/html5-qrcode"></script>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🏪 مكتبة النصر</h1>
+
+<div class="card">
+
+<h3>➕ إضافة منتج</h3>
+
+<input id="barcode" placeholder="رقم الباركود">
+
+<input id="name" placeholder="اسم المنتج">
+
+<input id="price" type="number" placeholder="السعر">
+
+<button onclick="saveProduct()">
+💾 حفظ المنتج
+</button>
+
+</div>
+
+
+<div class="card">
+
+<h3>📷 مسح الباركود</h3>
+
+<button onclick="startScanner()">
+📷 فتح الكاميرا
+</button>
+
+<div id="reader"></div>
+
+<input id="searchBarcode"
+placeholder="أو اكتب الباركود يدويًا">
+
+<button onclick="addToCart()">
+➕ إضافة إلى الفاتورة
+</button>
+
+</div>
+
+
+<div class="card">
+
+<h3>🛒 الفاتورة</h3>
+
+<div id="cart"></div>
+
+<div class="total">
+المجموع:
+<span id="total">0</span>
+</div>
+
+<button onclick="clearCart()">
+🗑️ مسح الفاتورة
+</button>
+
+</div>
+
+</div>
+
+
+<script>
+
+let products =
+JSON.parse(localStorage.getItem("nasrProducts") || "{}");
+
+let cart = [];
+
+let scanner = null;
+
+
+function saveProduct(){
+
+    const barcode =
+    document.getElementById("barcode").value.trim();
+
+    const name =
+    document.getElementById("name").value.trim();
+
+    const price =
+    Number(document.getElementById("price").value);
+
+    if(!barcode || !name || !price){
+
+        alert("أدخل الباركود والاسم والسعر");
+
+        return;
+    }
+
+    products[barcode] = {
+
+        name:name,
+
+        price:price
+    };
+
+    localStorage.setItem(
+        "nasrProducts",
+        JSON.stringify(products)
+    );
+
+    alert("تم حفظ المنتج ✅");
+
+    document.getElementById("barcode").value="";
+    document.getElementById("name").value="";
+    document.getElementById("price").value="";
+}
+
+
+function startScanner(){
+
+    if(scanner){
+
+        return;
+    }
+
+    scanner = new Html5Qrcode("reader");
+
+    scanner.start(
+
+        {facingMode:"environment"},
+
+        {
+            fps:10,
+            qrbox:250
+        },
+
+        function(decodedText){
+
+            document.getElementById(
+                "searchBarcode"
+            ).value = decodedText;
+
+            scanner.stop().then(function(){
+
+                scanner.clear();
+
+                scanner=null;
+
+                addToCart();
+
+            });
+
+        },
+
+        function(error){
+
+        }
+
+    ).catch(function(error){
+
+        alert(
+        "لم نستطع فتح الكاميرا. تأكد من فتح الموقع عبر HTTPS والسماح للكاميرا."
+        );
+
+        scanner=null;
+
+    });
+
+}
+
+
+function addToCart(){
+
+    const barcode =
+    document.getElementById(
+        "searchBarcode"
+    ).value.trim();
+
+    if(!products[barcode]){
+
+        alert(
+        "هذا المنتج غير موجود في قاعدة البيانات ❌"
+        );
+
+        return;
+    }
+
+    cart.push(products[barcode]);
+
+    document.getElementById(
+        "searchBarcode"
+    ).value="";
+
+    showCart();
+}
+
+
+function showCart(){
+
+    const cartElement =
+    document.getElementById("cart");
+
+    cartElement.innerHTML="";
+
+    let total=0;
+
+    cart.forEach(function(product,index){
+
+        total += product.price;
+
+        const div =
+        document.createElement("div");
+
+        div.className="product";
+
+        div.innerHTML =
+        product.name +
+        " — " +
+        product.price;
+
+        cartElement.appendChild(div);
+
+    });
+
+    document.getElementById(
+        "total"
+    ).textContent=total;
+}
+
+
+function clearCart(){
+
+    cart=[];
+
+    showCart();
+
+}
+
+</script>
+
+</body>
+  </html>
