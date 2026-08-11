@@ -296,7 +296,37 @@ function clearCart(){
     cart=[];
 
     showCart();
+function printInvoice(){
 
+let date = new Date().toLocaleDateString('ar-SY');
+let invoice = Math.floor(Math.random()*100000);
+
+let text = `
+مكتبة النصر
+
+رقم الفاتورة: ${invoice}
+التاريخ: ${date}
+
+----------------
+`;
+
+cart.forEach(p=>{
+ text += p.name + " - " + p.price + "\n";
+});
+
+text += `
+----------------
+المجموع: ${total}
+`;
+
+let win = window.open();
+win.document.write("<pre style='font-size:20px;direction:rtl'>"+text+"</pre>");
+win.print();
+
+}
+</script>
+</body>
+</html>
 }
 
 </script>
